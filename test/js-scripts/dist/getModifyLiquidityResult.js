@@ -45181,24 +45181,21 @@ function modifyLiquidity(_tickLower, _tickUpper, _liquidity, slot0Tick2, slot0Pr
   const tickUpper2 = import_jsbi2.default.BigInt(_tickUpper);
   let delta = [];
   if (import_jsbi2.default.LT(tick, tickLower2)) {
-    let priceLower = import_jsbi2.default.BigInt(getSqrtPriceAtTick(_tickLower));
-    let priceUpper = import_jsbi2.default.BigInt(getSqrtPriceAtTick(_tickUpper));
+    let priceLower = import_jsbi2.default.BigInt(import_v3_sdk.TickMath.getSqrtRatioAtTick(Number(_tickLower)).toString());
+    let priceUpper = import_jsbi2.default.BigInt(import_v3_sdk.TickMath.getSqrtRatioAtTick(Number(_tickUpper)).toString());
     let amount0 = getAmount0Delta(priceLower, priceUpper, liquidity2);
     delta.push(amount0.toString());
     delta.push(JSBI_ZERO.toString());
   } else if (import_jsbi2.default.LT(tick, tickUpper2)) {
-    let priceUpper = import_jsbi2.default.BigInt(getSqrtPriceAtTick(_tickUpper));
-    let priceLower = import_jsbi2.default.BigInt(getSqrtPriceAtTick(_tickLower));
-    if (import_jsbi2.default.EQ(tickLower2, tick)) {
-      priceLower = sqrtPriceX96;
-    }
+    let priceUpper = import_jsbi2.default.BigInt(import_v3_sdk.TickMath.getSqrtRatioAtTick(Number(_tickUpper)).toString());
+    let priceLower = import_jsbi2.default.BigInt(import_v3_sdk.TickMath.getSqrtRatioAtTick(Number(_tickLower)).toString());
     let amount0 = getAmount0Delta(sqrtPriceX96, priceUpper, liquidity2);
     let amount1 = getAmount1Delta(priceLower, sqrtPriceX96, liquidity2);
     delta.push(amount0.toString());
     delta.push(amount1.toString());
   } else {
-    let priceLower = import_jsbi2.default.BigInt(getSqrtPriceAtTick(_tickLower));
-    let priceUpper = import_jsbi2.default.BigInt(getSqrtPriceAtTick(_tickUpper));
+    let priceLower = import_jsbi2.default.BigInt(import_v3_sdk.TickMath.getSqrtRatioAtTick(Number(_tickLower)).toString());
+    let priceUpper = import_jsbi2.default.BigInt(import_v3_sdk.TickMath.getSqrtRatioAtTick(Number(_tickUpper)).toString());
     let amount1 = getAmount1Delta(priceLower, priceUpper, liquidity2);
     delta.push(JSBI_ZERO.toString());
     delta.push(amount1.toString());
