@@ -158,16 +158,26 @@ contract ModifyLiquidityTest is Test, Logger, Deployers, JavascriptFfi, Fuzzers 
         this._checkError(-1, 0, "amount mismatch");
     }
 
+    function test_checkError_extremeMismatch() public {
+        vm.expectRevert(abi.encodeWithSignature("Error(string)", "amount mismatch"));
+        this._checkError(type(int128).max, type(int128).min, "amount mismatch");
+    }
+
+    function test_checkError_largeDifference() public {
+        vm.expectRevert(abi.encodeWithSignature("Error(string)", "amount mismatch"));
+        this._checkError(type(int128).max, 1, "amount mismatch");
+    }
+
     // assert solc/js result is at most off by 1/100th of a bip (aka one pip)
     function _checkError(int128 solc, int128 js, string memory errMsg) public pure {
         if (js == 0) {
-            assertEq(solc, 0, errMsg);
+            require(solc == 0, errMsg);
             return;
         }
         if (solc != js) {
-            (int128 gtResult, int128 ltResult) = js > solc ? (js, solc) : (solc, js);
-            int128 resultsDiff = gtResult - ltResult;
-            assertEq(resultsDiff * ONE_PIP / js, 0, errMsg);
+            (int256 gtResult, int256 ltResult) = js > solc ? (int256(js), int256(solc)) : (int256(solc), int256(js));
+            int256 resultsDiff = gtResult - ltResult;
+            require(resultsDiff * int256(ONE_PIP) / int256(js) == 0, errMsg);
         }
     }
 
