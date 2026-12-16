@@ -125,8 +125,21 @@ contract ModifyLiquidityTest is Test, Logger, Deployers, JavascriptFfi, Fuzzers 
         ModifyLiquidityParams memory params =
             ModifyLiquidityParams({tickLower: 0, tickUpper: 60, liquidityDelta: 1e18, salt: 0});
         BalanceDelta delta = modifyLiquidityRouter.modifyLiquidity(key, params, ZERO_BYTES);
-        (, int128 jsDelta1) = _modifyLiquidityJS(id, params);
+        (int128 jsDelta0, int128 jsDelta1) = _modifyLiquidityJS(id, params);
         assertLt(delta.amount1(), 0);
+        assertEq(jsDelta0, delta.amount0());
+        assertEq(jsDelta1, delta.amount1());
+    }
+
+    function test_ffi_addLiquidity_exactLowerTick() public {
+        (PoolKey memory key, PoolId id) =
+            initPool(currency0, currency1, IHooks(address(0)), 553, 60, SQRT_PRICE_1_1);
+        ModifyLiquidityParams memory params =
+            ModifyLiquidityParams({tickLower: 0, tickUpper: 60, liquidityDelta: 1e18, salt: 0});
+        BalanceDelta delta = modifyLiquidityRouter.modifyLiquidity(key, params, ZERO_BYTES);
+        (int128 jsDelta0, int128 jsDelta1) = _modifyLiquidityJS(id, params);
+        assertEq(delta.amount1(), 0);
+        assertEq(jsDelta0, delta.amount0());
         assertEq(jsDelta1, delta.amount1());
     }
 
